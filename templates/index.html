@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI File Compression Utility</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1>🚀 AI File Compression Utility</h1>
+        <p>Compress • Decompress • Encrypt • Intelligent Advisor</p>
+    </div>
+
+    <!-- Mode Selector Tabs -->
+    <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('compress')">⚡ Compress File</button>
+        <button class="tab-btn" onclick="switchTab('decompress')">🔓 Decompress File</button>
+    </div>
+
+    <div class="grid">
+        <!-- Left Panel: Operations -->
+        <div class="card">
+            <!-- Compress Form -->
+            <div id="compressSection" class="tab-content active">
+                <h2>📁 Upload File to Compress</h2>
+                <form id="compressForm" enctype="multipart/form-data">
+                    <label class="upload-box" for="compressFileInput" id="compressDropZone">
+                        <div class="upload-icon">☁️</div>
+                        <h3>Drag & Drop File</h3>
+                        <p>or Click to Browse</p>
+                        <input type="file" id="compressFileInput" name="file" required>
+                    </label>
+                    <div class="file-name" id="compressFileName">No file selected</div>
+
+                    <h2 style="margin-top:25px;">⚙️ Compression Settings</h2>
+                    
+                    <div class="form-group">
+                        <label for="algorithmSelect">Algorithm</label>
+                        <select name="algorithm" id="algorithmSelect">
+                            <option value="deflate" selected>Deflate (Best General / Fast)</option>
+                            <option value="lzw">LZW Compression (Repeating Binary/Text)</option>
+                            <option value="huffman">Huffman Coding (Statistical Prefix)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group" id="levelGroup">
+                        <label for="levelSelect">Compression Level</label>
+                        <select name="level" id="levelSelect">
+                            <option value="1">Level 1 (Fastest / Lowest)</option>
+                            <option value="5" selected>Level 5 (Balanced)</option>
+                            <option value="9">Level 9 (Slowest / Highest)</option>
+                        </select>
+                    </div>
+
+                    <h2 style="margin-top:25px;">🔒 File Encryption (Optional)</h2>
+                    <div class="form-group">
+                        <label for="encryptPassword">Password (Leave empty for no encryption)</label>
+                        <div class="password-wrapper">
+                            <input type="password" id="encryptPassword" name="password" placeholder="Enter secure password">
+                            <button type="button" class="toggle-password" onclick="togglePasswordVisibility('encryptPassword')">👁️</button>
+                        </div>
+                        <small class="form-help">Secures file using AES-256 or secure SHA256-CTR fallback stream cipher.</small>
+                    </div>
+
+                    <button type="submit" class="btn" id="compressBtn">
+                        <span class="btn-text">🚀 Compress File</span>
+                        <div class="loader" id="compressLoader"></div>
+                    </button>
+                </form>
+            </div>
+
+            <!-- Decompress Form -->
+            <div id="decompressSection" class="tab-content">
+                <h2>📁 Upload .aicp File to Decompress</h2>
+                <form id="decompressForm" enctype="multipart/form-data">
+                    <label class="upload-box" for="decompressFileInput" id="decompressDropZone">
+                        <div class="upload-icon">📂</div>
+                        <h3>Drag & Drop Compressed File</h3>
+                        <p>or Click to Browse</p>
+                        <input type="file" id="decompressFileInput" name="file" accept=".aicp" required>
+                    </label>
+                    <div class="file-name" id="decompressFileName">No file selected</div>
+
+                    <h2 style="margin-top:25px;">🔒 Decryption Password</h2>
+                    <div class="form-group">
+                        <label for="decryptPassword">Password</label>
+                        <div class="password-wrapper">
+                            <input type="password" id="decryptPassword" name="password" placeholder="Enter file password">
+                            <button type="button" class="toggle-password" onclick="togglePasswordVisibility('decryptPassword')">👁️</button>
+                        </div>
+                        <small class="form-help">Required if the file was compressed with encryption.</small>
+                    </div>
+
+                    <button type="submit" class="btn btn-danger" id="decompressBtn">
+                        <span class="btn-text">🔓 Decompress File</span>
+                        <div class="loader" id="decompressLoader"></div>
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Right Panel: AI & Statistics -->
+        <div class="card">
+            <h2>🤖 AI Compression Advisor</h2>
+            <div class="ai-box" id="aiAdvisorBox">
+                <div class="ai-placeholder">
+                    Select a file to see intelligent analysis and recommended compression algorithms.
+                </div>
+                <div class="ai-results" style="display:none;">
+                    <div><span>Recommended:</span> <span id="recAlgo" class="value">Deflate</span></div>
+                    <div><span>Expected Compression:</span> <span id="recRatio" class="value">60%</span></div>
+                    <div><span>File Type Inferred:</span> <span id="recType" class="value">PDF</span></div>
+                    <div><span>Security Suggestion:</span> <span id="recSecurity" class="value">Enable Encryption</span></div>
+                    <div style="margin-top:10px;"><span class="suggest-label">AI Suggestion:</span></div>
+                    <p id="recSuggestion" class="suggest-text">This file contains text-heavy content...</p>
+                </div>
+            </div>
+
+            <h2 style="margin-top:25px;">📊 Performance & Statistics</h2>
+            <div class="stats">
+                <div class="stat-box">
+                    <p>Original Size</p>
+                    <h3 id="statOriginalSize">-</h3>
+                </div>
+                <div class="stat-box">
+                    <p>Processed Size</p>
+                    <h3 id="statProcessedSize">-</h3>
+                </div>
+                <div class="stat-box">
+                    <p>Space Saved</p>
+                    <h3 id="statSaved">-</h3>
+                </div>
+            </div>
+
+            <div class="results-action-box" id="resultsActionBox" style="display:none;">
+                <div class="success-message">✨ File processed successfully!</div>
+                <div class="details-row">Algorithm: <strong id="resAlgorithm">-</strong></div>
+                <div class="details-row" id="resEncryptionRow">Encryption: <strong id="resEncryption">-</strong></div>
+                <div class="details-row" id="resTimeRow">Time Taken: <strong id="resTime">-</strong></div>
+                <a id="downloadBtn" href="#" class="btn btn-success" download>⬇️ Download Output File</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer">
+        © 2026 AI File Compression Utility | Powered by Huffman, LZW, Deflate & LLM
+    </div>
+</div>
+
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
